@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistem Maklum Balas & Analistik Program Mindfulness </title>
+    <!-- Library Chart.js dari CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f0f4f8;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            background: #ffffff;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 650px;
+            text-align: center;
+        }
+
+        /* Menu Tab Navigasi Atas */
+        .nav-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 25px;
+        }
+
+        .nav-btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 25px;
+            background: #e0e6ed;
+            color: #333;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .nav-btn.active {
+            background: #2c3e50;
+            color: white;
+        }
+
+        /* Paparan Halaman */
+        .page { display: none; }
+        .page.active { display: block; }
+
+        /* Halaman 1: Borang Styling */
+        .emoji-row { 
+            display: flex; 
+            justify-content: space-between; 
+            margin-bottom: 15px; 
+            padding: 0 5px; 
+        }
+
+        .emoji-item { 
+            font-size: 2.2rem; 
+            cursor: pointer; 
+            opacity: 0.35; 
+            transition: 0.2s; 
+            user-select: none; 
+        }
+
+        .emoji-item.active { 
+            opacity: 1; 
+            transform: scale(1.3); 
+        }
+
+        .slider-container { margin: 20px 0 30px 0; }
+
+        .slider {
+            -webkit-appearance: none; 
+            width: 100%; 
+            height: 12px; 
+            border-radius: 6px;
+            background: linear-gradient(to right, #e74c3c, #e67e22, #f1c40f, #2ecc71, #1e8449);
+            outline: none; 
+            cursor: pointer;
+        }
+
+        .slider::-webkit-slider-thumb {
+            -webkit-appearance: none; 
+            width: 28px; 
+            height: 28px; 
+            border-radius: 50%;
+            background: #fff; 
+            border: 3px solid #333; 
+            cursor: grab;
+        }
+
+        .display-box { 
+            background: #f8f9fa; 
+            border-radius: 15px; 
+            padding: 20px; 
+            border: 2px solid #e9ecef; 
+        }
+
+        .display-emoji { font-size: 3.5rem; }
+        .display-text { font-size: 1.4rem; font-weight: bold; margin-top: 5px; }
+
+        .btn-primary {
+            margin-top: 25px; 
+            width: 100%; 
+            padding: 14px; 
+            font-size: 1.1rem;
+            border-radius: 10px; 
+            border: none; 
+            background-color: #2c3e50; 
+            color: white;
+            font-weight: bold; 
+            cursor: pointer;
+        }
+
+        .btn-primary:hover { background-color: #1a252f; }
+
+        /* Halaman 2: Kad Statistik */
+        .stats-summary {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 25px;
+            gap: 15px;
+        }
+
+        .stat-card {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 12px;
+            flex: 1;
+            border: 1px solid #e9ecef;
+        }
+
+        .stat-card h4 { margin: 0; color: #7f8c8d; font-size: 0.85rem; }
+        .stat-card p { margin: 5px 0 0 0; font-size: 1.6rem; font-weight: bold; color: #2c3e50; }
+
+        .chart-container {
+            position: relative;
+            margin-top: 20px;
+        }
+
+        .btn-danger {
+            background: #e74c3c;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 6px;
+            cursor: pointer;
+            margin-top: 20px;
+            font-size: 0.85rem;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <!-- Menu Tab Navigasi -->
+    <div class="nav-buttons">
+        <button class="nav-btn active" onclick="switchPage('page-form')">📝 Borang Maklum Balas</button>
+        <button class="nav-btn" onclick="switchPage('page-stats')">📊 Dashboard & Graf</button>
+    </div>
+
+    <!-- HALAMAN 1: BORANG MAKLUM BALAS -->
+    <div id="page-form" class="page active">
+        <h2>Maklum Balas Program Mindfulness </h2>
+        <p style="color: #7f8c8d;">Seret penunjuk di bawah mengikut tahap kepuasan anda:</p>
+
+        <div class="emoji-row">
+            <span class="emoji-item" onclick="setScore(1)">😡</span>
+            <span class="emoji-item" onclick="setScore(2)">🙁</span>
+            <span class="emoji-item" onclick="setScore(3)">😐</span>
+            <span class="emoji-item" onclick="setScore(4)">🙂</span>
+            <span class="emoji-item" onclick="setScore(5)">😄</span>
+        </div>
+
+        <div class="slider-container">
+            <input type="range" min="1" max="5" value="5" class="slider" id="satisfactionRange" oninput="updateFeedback(this.value)">
+        </div>
+
+        <div class="display-box" id="displayBox">
+            <div class="display-emoji" id="bigEmoji">😄</div>
+            <div class="display-text" id="statusText">Sangat Berpuas Hati</div>
+            <div class="display-subtext" id="subText" style="color:#6c757d;">Pengalaman yang sangat luar biasa!</div>
+        </div>
+
+        <button class="btn-primary" onclick="submitFeedback()">Hantar Maklum Balas</button>
+    </div>
+
+    <!-- HALAMAN 2: DASHBOARD STATISTIK & GRAF -->
+    <div id="page-stats" class="page">
+        <h2>Statistik Kepuasan Pengunjung</h2>
+        <p style="color: #7f8c8d;">Analisis maklum balas terkumpul daripada orang ramai.</p>
+
+        <!-- Ringkasan Kad Nombor -->
+        <div class="stats-summary">
+            <div class="stat-card">
+                <h4>JUMLAH RESPONDEN</h4>
+                <p id="totalCount">0</p>
+            </div>
+            <div class="stat-card">
+                <h4>PURATA SKOR</h4>
+                <p id="avgScore">0.0 / 5</p>
+            </div>
+        </div>
+
+        <!-- Canvas Tempat Graf Chart.js Dilukis -->
+        <div class="chart-container">
+            <canvas id="feedbackChart"></canvas>
+        </div>
+
+        <button class="btn-danger" onclick="resetData()">Reset Data Statistik</button>
+    </div>
+</div>
+
+<script>
+    // Data Pemetaan
+    const feedbackData = {
+        1: { emoji: "😡", title: "Sangat Tidak Berpuas Hati", desc: "Banyak perkara perlu diperbaiki.", color: "#e74c3c" },
+        2: { emoji: "🙁", title: "Kurang Berpuas Hati", desc: "Pameran boleh ditingkatkan lagi.", color: "#e67e22" },
+        3: { emoji: "😐", title: "Neutral / Sederhana", desc: "Pameran berada pada tahap biasa.", color: "#f1c40f" },
+        4: { emoji: "🙂", title: "Berpuas Hati", desc: "Pameran yang menarik dan bermanfaat!", color: "#2ecc71" },
+        5: { emoji: "😄", title: "Sangat Berpuas Hati", desc: "Pengalaman yang sangat luar biasa!", color: "#1e8449" }
+    };
+
+    let chartInstance = null;
+
+    // Fungsi Tukar Halaman Tab
+    function switchPage(pageId) {
+        document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+        document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+
+        document.getElementById(pageId).classList.add('active');
+        
+        if(pageId === 'page-form') {
+            document.querySelectorAll('.nav-btn')[0].classList.add('active');
+        } else {
+            document.querySelectorAll('.nav-btn')[1].classList.add('active');
+            renderChart(); // Kemaskini graf apabila halaman statistik dibuka
+        }
+    }
+
+    // Kemaskini Visual Borang
+    function updateFeedback(val) {
+        const current = feedbackData[val];
+        document.getElementById('bigEmoji').innerText = current.emoji;
+        document.getElementById('statusText').innerText = current.title;
+        document.getElementById('statusText').style.color = current.color;
+        document.getElementById('subText').innerText = current.desc;
+        document.getElementById('displayBox').style.borderColor = current.color;
+
+        const emojis = document.querySelectorAll('.emoji-item');
+        emojis.forEach((item, index) => {
+            item.classList.toggle('active', index + 1 == val);
+        });
+    }
+
+    function setScore(val) {
+        document.getElementById('satisfactionRange').value = val;
+        updateFeedback(val);
+    }
+
+    // Fungsi Simpan Maklum Balas
+    function submitFeedback() {
+        const val = parseInt(document.getElementById('satisfactionRange').value);
+        
+        // Ambil data lama daripada LocalStorage
+        let storedScores = JSON.parse(localStorage.getItem('pameran_feedback_data')) || [];
+        storedScores.push(val);
+        
+        // Simpan semula ke LocalStorage
+        localStorage.setItem('pameran_feedback_data', JSON.stringify(storedScores));
+
+        alert("Terima kasih! Maklum balas anda telah disimpan.");
+        switchPage('page-stats'); // Automatik bertukar ke halaman statistik
+    }
+
+    // Fungsi Melukis Graf Statistik
+    function renderChart() {
+        const storedScores = JSON.parse(localStorage.getItem('pameran_feedback_data')) || [];
+        
+        // 1. Kira Jumlah Responden
+        const totalResponden = storedScores.length;
+        document.getElementById('totalCount').innerText = totalResponden;
+
+        // 2. Kira Purata Skor
+        if (totalResponden > 0) {
+            const sum = storedScores.reduce((a, b) => a + b, 0);
+            const avg = (sum / totalResponden).toFixed(1);
+            document.getElementById('avgScore').innerText = `${avg} / 5`;
+        } else {
+            document.getElementById('avgScore').innerText = "0.0 / 5";
+        }
+
+        // 3. Kira Taburan Frekuensi Skor (1-5)
+        const counts = [0, 0, 0, 0, 0];
+        storedScores.forEach(score => {
+            if (score >= 1 && score <= 5) counts[score - 1]++;
+        });
+
+        const ctx = document.getElementById('feedbackChart').getContext('2d');
+
+        // Musnahkan graf lama jika ada bagi mengelakkan pertindihan rendering
+        if (chartInstance) {
+            chartInstance.destroy();
+        }
+
+        // 4. Bina Graf Bar Baru menggunakan Chart.js
+        chartInstance = new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: [
+                    '😡 Sangat Tidak Berpuas Hati', 
+                    '🙁 Kurang Berpuas Hati', 
+                    '😐 Neutral', 
+                    '🙂 Berpuas Hati', 
+                    '😄 Sangat Berpuas Hati'
+                ],
+                datasets: [{
+                    label: 'Jumlah Pengunjung',
+                    data: counts,
+                    backgroundColor: [
+                        '#e74c3c',
+                        '#e67e22',
+                        '#f1c40f',
+                        '#2ecc71',
+                        '#1e8449'
+                    ],
+                    borderRadius: 8,
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: { display: false },
+                    title: {
+                        display: true,
+                        text: 'Taburan Kepuasan Orang Ramai'
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: { stepSize: 1 }
+                    }
+                }
+            }
+        });
+    }
+
+    // Fungsi Pembersihan Data
+    function resetData() {
+        if (confirm("Adakah anda pasti mahu memadam semua data statistik maklum balas?")) {
+            localStorage.removeItem('pameran_feedback_data');
+            renderChart();
+        }
+    }
+
+    // Inisialisasi awal borang
+    updateFeedback(5);
+</script>
+
+</body>
+</html>
